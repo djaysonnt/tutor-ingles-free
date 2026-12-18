@@ -59,3 +59,15 @@ export function transcribe(audio) {
     getWorker().postMessage({ type: 'transcribe', id, audio }, [audio.buffer])
   })
 }
+
+// Verifica se os arquivos do modelo já estão no cache do navegador.
+export async function isWhisperInstalled() {
+  try {
+    if (!('caches' in self)) return false
+    const cache = await caches.open('transformers-cache')
+    const urls = (await cache.keys()).map((r) => r.url).filter((u) => u.includes('whisper-base.en'))
+    return urls.some((u) => u.includes('encoder_model')) && urls.some((u) => u.includes('decoder_model_merged'))
+  } catch {
+    return false
+  }
+}

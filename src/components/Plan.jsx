@@ -1,7 +1,8 @@
 import { CURRICULUM, FREE_TALK, LEVELS } from '../lib/curriculum'
 import { isDue, today } from '../lib/srs'
+import SttInstall from './SttInstall'
 
-export default function Plan({ state, t, onPractice, onRetest }) {
+export default function Plan({ state, update, t, onPractice, onRetest }) {
   const lang = state.uiLang
   const goals = CURRICULUM[state.level] || []
   const doneCount = goals.filter((g) => state.completed[g.id]).length
@@ -24,12 +25,23 @@ export default function Plan({ state, t, onPractice, onRetest }) {
           <h1>{t.level} {state.level}</h1>
           <p>{t.planIntro}</p>
         </div>
-        <ol className="ladder" aria-label="CEFR">
-          {LEVELS.map((l) => (
-            <li key={l} className={l === state.level ? 'cur' : LEVELS.indexOf(l) < LEVELS.indexOf(state.level) ? 'past' : ''}>{l}</li>
-          ))}
-        </ol>
+        <div className="ladder-wrap">
+          <p className="muted tiny">{t.chooseStudyLevel}</p>
+          <ol className="ladder" aria-label={t.chooseStudyLevel}>
+            {LEVELS.map((l) => (
+              <li key={l}>
+                <button
+                  className={l === state.level ? 'cur' : LEVELS.indexOf(l) < LEVELS.indexOf(state.level) ? 'past' : ''}
+                  aria-pressed={l === state.level}
+                  onClick={() => update({ level: l })}
+                >{l}</button>
+              </li>
+            ))}
+          </ol>
+        </div>
       </section>
+
+      <SttInstall state={state} t={t} compact />
 
       <div className="stats">
         {stats.map(([n, label]) => <div key={label}><strong>{n}</strong><span>{label}</span></div>)}

@@ -72,7 +72,6 @@ export default function App() {
             update((s) => ({
               level: result.level,
               placement: { ...result, date: new Date().toISOString() },
-              completed: s.level === result.level ? s.completed : {},
             }))
             setRetest(false)
             setTab('plan')
@@ -86,7 +85,7 @@ export default function App() {
 
   return (
     <Shell t={t} tab={tab} setTab={setTab} level={state.level}>
-      {tab === 'plan' && <Plan state={state} t={t} onPractice={openGoal} onRetest={() => setRetest(true)} />}
+      {tab === 'plan' && <Plan state={state} update={update} t={t} onPractice={openGoal} onRetest={() => setRetest(true)} />}
       {tab === 'chat' && (
         <Chat key={goal?.id || 'free'} state={state} update={update} t={t} goal={goal} onBack={() => { setGoal(null); setTab('plan') }} />
       )}

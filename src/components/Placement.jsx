@@ -4,6 +4,7 @@ import { chat, extractJson } from '../lib/openrouter'
 import { placementEval } from '../lib/prompts'
 import { speak } from '../lib/speech'
 import MicStatus from './MicStatus'
+import SttInstall from './SttInstall'
 import { useMic } from '../lib/useMic'
 import ErrorBox from './ErrorBox'
 
@@ -69,6 +70,7 @@ export default function Placement({ state, t, onDone, onCancel }) {
         <h2>{t.placementTitle}</h2>
         <p>{t.placementIntro}</p>
         {!mic.supported && <p className="warn">{t.browserWarn}</p>}
+        <SttInstall state={state} t={t} />
         <div className="row">
           <button className="primary" onClick={() => ask(0)}>{t.start}</button>
           <button className="ghost" onClick={() => setManual(true)}>{t.chooseLevel}</button>

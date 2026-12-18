@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { DEFAULT_MODELS, listFreeModels, checkKey } from '../lib/openrouter'
 import { listVoices, onVoicesChanged, speak } from '../lib/speech'
 import { clearAll } from '../lib/storage'
+import { LEVELS } from '../lib/curriculum'
+import SttInstall from './SttInstall'
 
 const ACCENTS = [['en-US', 'US'], ['en-GB', 'UK'], ['en-AU', 'AU'], ['en-IN', 'IN']]
 
@@ -43,6 +45,13 @@ export default function Settings({ state, update, t }) {
       </section>
 
       <section className="card">
+        <label htmlFor="level">{t.chooseStudyLevel}</label>
+        <select id="level" value={state.level} onChange={(e) => update({ level: e.target.value })}>
+          {LEVELS.map((l) => <option key={l} value={l}>{l}</option>)}
+        </select>
+      </section>
+
+      <section className="card">
         <label htmlFor="voice">{t.voice}</label>
         <div className="row">
           <select id="voice" value={state.voiceURI} onChange={(e) => update({ voiceURI: e.target.value })}>
@@ -60,6 +69,7 @@ export default function Settings({ state, update, t }) {
           <option value="browser">{t.sttBrowser}</option>
         </select>
         <p className="muted tiny">{t.sttHelp}</p>
+        <SttInstall state={state} t={t} />
         <label htmlFor="accent">{t.accent}</label>
         <select id="accent" value={state.recogLang} onChange={(e) => update({ recogLang: e.target.value })}>
           {ACCENTS.map(([v, l]) => <option key={v} value={v}>{l} ({v})</option>)}
