@@ -6,7 +6,7 @@
   --ink: light-dark(#10131a, #e9edf3);
   --muted: light-dark(#5a6372, #9aa4b2);
   --blue: light-dark(#0b4f8a, #6fb2ef);
-  --blue-ink: #ffffff;
+  --blue-ink: light-dark(#ffffff, #0f1217);
   --red: light-dark(#c1121f, #ff6b73);
   --green: light-dark(#1d7a46, #5fd492);
   --mark: light-dark(#ffe58a, #6b5a12);
@@ -63,7 +63,7 @@ label { font-weight: 500; display: block; margin-top: 10px; }
 
 /* Onboarding */
 .onboard { min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
-.hero { background: var(--blue); color: #fff; padding: clamp(28px, 6vw, 72px); display: flex; flex-direction: column; justify-content: center; }
+.hero { background: #0b4f8a; color: #fff; padding: clamp(28px, 6vw, 72px); display: flex; flex-direction: column; justify-content: center; }
 .hero h1 { font-size: clamp(38px, 6vw, 60px); }
 .hero p { font-size: 19px; max-width: 30ch; opacity: .92; }
 .wave { display: flex; gap: 6px; align-items: center; height: 120px; margin-top: 28px; }
@@ -166,3 +166,9 @@ mark { background: var(--mark); color: inherit; border-radius: 3px; }
 .boot { min-height: 100dvh; }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+.live-sub, .subtitle-bar > div { display: flex; align-items: center; gap: 10px; }
+.lvl-bar { flex: none; width: 48px; height: 8px; border-radius: 4px; background: rgba(255,255,255,.25); overflow: hidden; }
+.lvl-bar span { display: block; height: 100%; background: #5fd492; transition: width .08s; }
+.subtitle-bar > div { background: var(--red); color: #fff; padding: 8px 14px; border-radius: 6px; font-size: 19px; max-width: 900px; }
+.subtitle-bar .error { margin: 0; }

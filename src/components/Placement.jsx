@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { PLACEMENT_QUESTIONS, LEVELS } from '../lib/curriculum'
 import { chat, extractJson } from '../lib/openrouter'
 import { placementEval } from '../lib/prompts'
-import { speak, sttSupported } from '../lib/speech'
+import { speak } from '../lib/speech'
+import MicStatus from './MicStatus'
 import { useMic } from '../lib/useMic'
 import ErrorBox from './ErrorBox'
 
@@ -15,7 +16,7 @@ export default function Placement({ state, t, onDone, onCancel }) {
   const [error, setError] = useState(null)
   const [manual, setManual] = useState(false)
 
-  const mic = useMic({ lang: state.recogLang, onFinal: (txt) => setText((prev) => (prev ? prev + ' ' : '') + txt) })
+  const mic = useMic({ lang: state.recogLang, engine: state.sttEngine, onFinal: (txt) => setText((prev) => (prev ? prev + ' ' : '') + txt) })
   const total = PLACEMENT_QUESTIONS.length
   const current = PLACEMENT_QUESTIONS[step]
 
@@ -41,7 +42,7 @@ export default function Placement({ state, t, onDone, onCancel }) {
   }
 
   const answer = (skip) => {
-    mic.stop()
+    mic.cancel()
     const all = [...answers, { ...current, a: skip ? '' : text.trim() }]
     setAnswers(all)
     // Se a pessoa pulou duas seguidas, as próximas serão ainda mais difíceis: encerra.
@@ -67,7 +68,7 @@ export default function Placement({ state, t, onDone, onCancel }) {
       <div className="card narrow">
         <h2>{t.placementTitle}</h2>
         <p>{t.placementIntro}</p>
-        {!sttSupported && <p className="warn">{t.browserWarn}</p>}
+        {!mic.supported && <p className="warn">{t.browserWarn}</p>}
         <div className="row">
           <button className="primary" onClick={() => ask(0)}>{t.start}</button>
           <button className="ghost" onClick={() => setManual(true)}>{t.chooseLevel}</button>
@@ -101,16 +102,15 @@ export default function Placement({ state, t, onDone, onCancel }) {
       <p className="muted">{t.question} {step + 1} {t.of} {total}</p>
       <h2 className="question">{current.q}</h2>
       <button className="ghost small" onClick={() => speak(current.q, { voiceURI: state.voiceURI, rate: state.rate * 0.9 })}>🔊 {t.replay}</button>
-      {mic.active && <div className="live-sub">{mic.interim || t.listening}</div>}
       <textarea rows={4} value={text} onChange={(e) => setText(e.target.value)} placeholder={t.typeHere} aria-label={t.typeHere} />
-      {mic.error && <p className="error">{mic.error === 'not-allowed' ? t.micDenied : mic.error}</p>}
+      <MicStatus mic={mic} t={t} />
       <div className="row">
-        {sttSupported && (
-          <button className={`mic ${mic.active ? 'rec' : ''}`} onClick={mic.toggle} aria-label={mic.active ? t.stopBtn : t.speakBtn}>
+        {mic.supported && (
+          <button className={`mic ${mic.active ? 'rec' : ''}`} onClick={mic.toggle} disabled={mic.transcribing} aria-label={mic.active ? t.stopBtn : t.speakBtn}>
             <MicIcon /> {mic.active ? t.stopBtn : t.speakBtn}
           </button>
         )}
-        <button className="primary" disabled={!text.trim() || mic.active} onClick={() => answer(false)}>{step + 1 === total ? t.finish : t.next}</button>
+        <button className="primary" disabled={!text.trim() || mic.active || mic.transcribing} onClick={() => answer(false)}>{step + 1 === total ? t.finish : t.next}</button>
         <button className="ghost" onClick={() => answer(true)}>{t.skip}</button>
       </div>
     </div>

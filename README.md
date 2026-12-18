@@ -21,7 +21,6 @@ Tutor de conversação em inglês que roda 100% no navegador, usando modelos gra
 npm install
 npm run dev          # desenvolvimento em http://localhost:5173
 npm run build        # site estático em dist/ (Vercel, Netlify, GitHub Pages)
-npm run build:single # um único HTML em dist-single/index.html
 ```
 
 ## Estrutura

@@ -16,6 +16,7 @@ const INITIAL = {
   voiceURI: '',
   rate: 0.95,
   recogLang: 'en-US',
+  sttEngine: 'auto',
   autoSpeak: true,
   subtitles: true,
   level: null,

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { checkKey } from '../lib/openrouter'
 import { sttSupported } from '../lib/speech'
+import { micSupported } from '../lib/recorder'
 import { STRINGS } from '../lib/i18n'
 
 export default function Onboarding({ state, update }) {
@@ -47,7 +48,7 @@ export default function Onboarding({ state, update }) {
         <a className="link" href="https://openrouter.ai/keys" target="_blank" rel="noreferrer">{t.keyLink} ↗</a>
         <input id="apikey" type="password" autoComplete="off" placeholder={t.keyPlaceholder} value={key} onChange={(e) => setKey(e.target.value)} />
         {status && <p className="error">{status}</p>}
-        {!sttSupported && <p className="warn">{t.browserWarn}</p>}
+        {!sttSupported && !micSupported && <p className="warn">{t.browserWarn}</p>}
         <button className="primary" disabled={busy || !key.trim()}>{busy ? '...' : t.keyCheck}</button>
       </form>
     </div>

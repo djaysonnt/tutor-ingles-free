@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { FREE_TALK } from '../lib/curriculum'
 import { chat, extractJson } from '../lib/openrouter'
 import { tutorSystem, sessionReview, OPENING } from '../lib/prompts'
-import { speak, stopSpeaking, sttSupported } from '../lib/speech'
+import { speak, stopSpeaking } from '../lib/speech'
+import MicStatus from './MicStatus'
 import { useMic } from '../lib/useMic'
 import { newCard, mergeCards, today } from '../lib/srs'
 import { MicIcon } from './Placement'
@@ -24,7 +25,7 @@ export default function Chat({ state, update, t, goal: goalProp, onBack }) {
   const msgsRef = useRef(msgs)
   msgsRef.current = msgs
 
-  const mic = useMic({ lang: state.recogLang, onFinal: (txt) => send(txt) })
+  const mic = useMic({ lang: state.recogLang, engine: state.sttEngine, onFinal: (txt) => send(txt) })
   const system = tutorSystem({ level: state.level, goal, uiLang: state.uiLang, mistakes: state.mistakes })
 
   const say = (text, idx) => {
@@ -168,17 +169,16 @@ export default function Chat({ state, update, t, goal: goalProp, onBack }) {
 
       {/* Legenda ao estilo de vídeo: fala do tutor ou a fala ao vivo do aluno */}
       <div className="subtitle-bar" aria-hidden="true">
-        {mic.active
-          ? <span className="you">{mic.interim || t.listening}</span>
+        {mic.active || mic.transcribing || mic.error
+          ? <MicStatus mic={mic} t={t} className="you" />
           : speaking && lastTutor && showSubs
             ? <Highlighted text={msgs[speaking.idx]?.text || ''} char={speaking.char} />
             : null}
       </div>
 
-      {mic.error && <p className="error">{mic.error === 'not-allowed' ? t.micDenied : mic.error}</p>}
       <form className="composer" onSubmit={(e) => { e.preventDefault(); send() }}>
-        {sttSupported && (
-          <button type="button" className={`mic big ${mic.active ? 'rec' : ''}`} onClick={mic.toggle} disabled={busy && !mic.active} aria-label={mic.active ? t.stopBtn : t.speakBtn}>
+        {mic.supported && (
+          <button type="button" className={`mic big ${mic.active ? 'rec' : ''}`} onClick={mic.toggle} disabled={(busy && !mic.active) || mic.transcribing} aria-label={mic.active ? t.stopBtn : t.speakBtn}>
             <MicIcon />
           </button>
         )}

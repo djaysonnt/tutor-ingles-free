@@ -53,6 +53,13 @@ export default function Settings({ state, update, t }) {
         </div>
         <label htmlFor="rate">{t.speed}: {state.rate.toFixed(2)}x</label>
         <input id="rate" type="range" min="0.6" max="1.3" step="0.05" value={state.rate} onChange={(e) => update({ rate: +e.target.value })} />
+        <label htmlFor="engine">{t.sttEngine}</label>
+        <select id="engine" value={state.sttEngine || 'auto'} onChange={(e) => update({ sttEngine: e.target.value })}>
+          <option value="auto">{t.sttAuto}</option>
+          <option value="whisper">{t.sttWhisper}</option>
+          <option value="browser">{t.sttBrowser}</option>
+        </select>
+        <p className="muted tiny">{t.sttHelp}</p>
         <label htmlFor="accent">{t.accent}</label>
         <select id="accent" value={state.recogLang} onChange={(e) => update({ recogLang: e.target.value })}>
           {ACCENTS.map(([v, l]) => <option key={v} value={v}>{l} ({v})</option>)}
