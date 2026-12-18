@@ -35,6 +35,8 @@ export function stopSpeaking() {
 }
 
 // Inicia o reconhecimento. onInterim mostra a legenda ao vivo; onFinal entrega o texto final.
+// O stop() devolvido entrega o texto na hora (final + parcial), sem esperar o navegador
+// encerrar: alguns navegadores demoram ou nunca disparam "onend" depois de stop().
 export function listen({ lang = 'en-US', onInterim, onFinal, onError, onEnd }) {
   if (!SR) { onError?.('unsupported'); return () => {} }
   const rec = new SR()
@@ -42,17 +44,30 @@ export function listen({ lang = 'en-US', onInterim, onFinal, onError, onEnd }) {
   rec.interimResults = true
   rec.continuous = true
   let finalText = ''
+  let interimText = ''
+  let done = false
+  const finish = () => {
+    if (done) return
+    done = true
+    onFinal?.((finalText + interimText).trim())
+    onEnd?.()
+  }
   rec.onresult = (e) => {
+    if (done) return
     let interim = ''
     for (let i = e.resultIndex; i < e.results.length; i++) {
       const r = e.results[i]
       if (r.isFinal) finalText += r[0].transcript + ' '
       else interim += r[0].transcript
     }
+    interimText = interim
     onInterim?.((finalText + interim).trim())
   }
-  rec.onerror = (e) => onError?.(e.error)
-  rec.onend = () => { onFinal?.(finalText.trim()); onEnd?.() }
-  rec.start()
-  return () => rec.stop()
+  rec.onerror = (e) => { if (!done) onError?.(e.error) }
+  rec.onend = finish
+  try { rec.start() } catch (e) { onError?.(e.message); finish() }
+  return () => {
+    finish()
+    try { rec.abort() } catch { /* já encerrado */ }
+  }
 }

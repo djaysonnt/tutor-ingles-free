@@ -91,7 +91,7 @@ export default function Chat({ state, update, t, goal: goalProp, onBack }) {
 
   const end = async () => {
     stopSpeaking()
-    mic.stop()
+    mic.cancel()
     const userTurns = msgs.filter((m) => m.role === 'user')
     const seconds = Math.round((Date.now() - started.current) / 1000)
 
